@@ -31,9 +31,17 @@ pc.ondatachannel = (event) => {
 // ICE candidates
 pc.onicecandidate = (event) => {
   if (event.candidate) {
+    const parsed = parseCandidate(event.candidate.candidate);
+    console.log("Parsed Candidate:", parsed);
+
     socket.emit("signal", { candidate: event.candidate });
   }
 };
+// pc.onicecandidate = (event) => {
+//   if (event.candidate) {
+//     socket.emit("signal", { candidate: event.candidate });
+//   }
+// };
 
 // Receive signaling data
 socket.on("signal", async (data) => {
@@ -91,3 +99,17 @@ function sendMessage() {
 //   const msg = document.getElementById("msg").value;
 //   dataChannel.send(msg);
 // }
+
+
+function parseCandidate(candidate) {
+  const parts = candidate.split(" ");
+  return {
+    foundation: parts[0],
+    component: parts[1],
+    protocol: parts[2],
+    priority: parts[3],
+    ip: parts[4],
+    port: parts[5],
+    type: parts[7]
+  };
+}
