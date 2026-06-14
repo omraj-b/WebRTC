@@ -1,7 +1,8 @@
 const socket = io();
 
 let pc = new RTCPeerConnection({
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }] // STUN server for Exp-1
+//   iceServers: [] // No STUN server for Exp-2
 });
 
 let dataChannel = pc.createDataChannel("chat");
