@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebRTC DataChannel</title>
+</head>
+<body>
+  <h2>WebRTC DataChannel</h2>
+
+  <textarea id="msg" placeholder="Type message"></textarea><br>
+  <button onclick="sendMessage()">Send</button>
+  <button onclick="start()">Start Connection</button>
+
+  <h3>Received:</h3>
+  <div id="messages"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

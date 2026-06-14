@@ -1,0 +1,59 @@
+const socket = io();
+
+let pc = new RTCPeerConnection({
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+});
+
+let dataChannel = pc.createDataChannel("chat");
+
+dataChannel.onmessage = (event) => {
+  document.getElementById("messages").innerHTML += `<p>${event.data}</p>`;
+};
+
+// Receive channel (for second peer)
+pc.ondatachannel = (event) => {
+  event.channel.onmessage = (e) => {
+    document.getElementById("messages").innerHTML += `<p>${e.data}</p>`;
+  };
+};
+
+// ICE candidates
+pc.onicecandidate = (event) => {
+  if (event.candidate) {
+    socket.emit("signal", { candidate: event.candidate });
+  }
+};
+
+// Receive signaling data
+socket.on("signal", async (data) => {
+  if (data.sdp) {
+    await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+
+    if (data.sdp.type === "offer") {
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      socket.emit("signal", { sdp: pc.localDescription });
+    }
+  }
+
+  if (data.candidate) {
+    await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+  }
+});
+
+// Create offer (Peer A)
+async function start() {
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  socket.emit("signal", { sdp: pc.localDescription });
+}
+
+start();
+
+// Send message
+function sendMessage() {
+  const msg = document.getElementById("msg").value;
+  dataChannel.send(msg);
+}
