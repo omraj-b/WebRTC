@@ -1,22 +1,32 @@
 const socket = io();
+let dataChannel;
 
 let pc = new RTCPeerConnection({
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }] // STUN server for Exp-1
 //   iceServers: [] // No STUN server for Exp-2
 });
 
-let dataChannel = pc.createDataChannel("chat");
+// let dataChannel = pc.createDataChannel("chat");
 
-dataChannel.onmessage = (event) => {
-  document.getElementById("messages").innerHTML += `<p>${event.data}</p>`;
-};
+// dataChannel.onmessage = (event) => {
+//   document.getElementById("messages").innerHTML += `<p>${event.data}</p>`;
+// };
 
 // Receive channel (for second peer)
 pc.ondatachannel = (event) => {
-  event.channel.onmessage = (e) => {
-    document.getElementById("messages").innerHTML += `<p>${e.data}</p>`;
+  dataChannel = event.channel;
+
+  dataChannel.onopen = () => console.log("DataChannel OPEN (receiver)");
+
+  dataChannel.onmessage = (event) => {
+    document.getElementById("messages").innerHTML += `<p>${event.data}</p>`;
   };
 };
+// pc.ondatachannel = (event) => {
+//   event.channel.onmessage = (e) => {
+//     document.getElementById("messages").innerHTML += `<p>${e.data}</p>`;
+//   };
+// };
 
 // ICE candidates
 pc.onicecandidate = (event) => {
@@ -44,17 +54,40 @@ socket.on("signal", async (data) => {
 });
 
 // Create offer (Peer A)
-async function start() {
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
+async function start(isInitiator) {
+  if (isInitiator) {
+    createDataChannel();
 
-  socket.emit("signal", { sdp: pc.localDescription });
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    socket.emit("signal", { sdp: pc.localDescription });
+  }
 }
 
-start();
+// start();
+
+function createDataChannel() {
+  dataChannel = pc.createDataChannel("chat");
+
+  dataChannel.onopen = () => console.log("DataChannel OPEN (initiator)");
+
+  dataChannel.onmessage = (event) => {
+    document.getElementById("messages").innerHTML += `<p>${event.data}</p>`;
+  };
+}
 
 // Send message
 function sendMessage() {
   const msg = document.getElementById("msg").value;
-  dataChannel.send(msg);
+
+  if (dataChannel && dataChannel.readyState === "open") {
+    dataChannel.send(msg);
+  } else {
+    console.log("DataChannel not open yet");
+  }
 }
+// function sendMessage() {
+//   const msg = document.getElementById("msg").value;
+//   dataChannel.send(msg);
+// }

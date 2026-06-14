@@ -8,7 +8,8 @@
 
   <textarea id="msg" placeholder="Type message"></textarea><br>
   <button onclick="sendMessage()">Send</button>
-  <button onclick="start()">Start Connection</button>
+  <button onclick="start(true)">Start as Initiator</button>
+  <button onclick="start(false)">Join</button>
 
   <h3>Received:</h3>
   <div id="messages"></div>
