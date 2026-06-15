@@ -2,9 +2,25 @@ const socket = io();
 let dataChannel;
 
 let pc = new RTCPeerConnection({
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }] // STUN server for Exp-1
+  // iceServers: [{ urls: "stun:stun.l.google.com:19302" }] // STUN server
 //   iceServers: [] // No STUN server for Exp-2
+  iceServers: [
+  {
+    urls: "stun:stun.l.google.com:19302" // STUN server
+  },
+  {
+    urls: ["turn:openrelay.metered.ca:80?transport=tcp",
+    "turn:openrelay.metered.ca:443?transport=tcp"], // TURN server
+    username: "openrelayproject",
+    credential: "openrelayproject"
+  }
+  ],
+  // iceTransportPolicy: "relay" // Force TURN usage for Exp-5
 });
+
+pc.onicecandidateerror = (e) => {
+  console.log("ICE Candidate Error:", e);
+};
 
 // let dataChannel = pc.createDataChannel("chat");
 
